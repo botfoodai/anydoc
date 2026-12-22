@@ -99,6 +99,7 @@ dependencies = [
  "html5ever",
  "insta",
  "log",
+ "lopdf",
  "pdf-inspector",
  "quick-xml",
  "scraper",
