@@ -23,6 +23,8 @@ const RICH = await readFile(fixture('docx/handmade-rich.docx'))
 const CSV = await readFile(fixture('csv/sheet.csv'))
 const PDF = await readFile(fixture('pdf/text.pdf'))
 const ENCRYPTED = await readFile(fixture('malformed/encrypted--errors.odt'))
+// One text page saved with PyMuPDF, AES-256 and a required user password.
+const LOCKED_PDF = await readFile(fixture('malformed/inline-encrypted--errors.pdf'))
 const MIXED = await readFile(fixture('pdf/handmade-mixed.pdf'))
 
 test('toMarkdownBytes converts in memory', () => {
@@ -88,6 +90,7 @@ test('conversion errors throw a coded Error', () => {
 
   throws(() => toMarkdownBytes(new TextEncoder().encode('not a document'), 'docx'), 'malformed', /malformed/)
   throws(() => toMarkdownBytes(CSV), 'unsupported', /unrecognized file content/)
+  throws(() => toMarkdownBytes(LOCKED_PDF), 'encrypted', /encrypted/)
   throws(() => toMarkdownBytes(ENCRYPTED, 'odt'), 'encrypted', /encrypted/)
   throws(() => toDocument(ENCRYPTED, 'odt'), 'encrypted', /encrypted/)
   throws(() => toMarkdownBytes(MIXED), 'needsOcr', /page 2 of 2 needs OCR/)

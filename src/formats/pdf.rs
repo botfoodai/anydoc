@@ -34,11 +34,23 @@ pub fn to_markdown(bytes: &[u8]) -> Result<String, ConvertError> {
             }
             Ok(markdown)
         }
+        _ if result.page_count == 0 && has_inline_encryption(bytes) => Err(ConvertError::Encrypted),
         _ => Err(ConvertError::Unsupported(format!(
             "PDF has no extractable text ({:?}, {} pages)",
             result.pdf_type, result.page_count
         ))),
     }
+}
+
+// lopdf 0.42 recognises an indirect Encrypt dictionary, but with an inline
+// dictionary it can return a document with no pages. Check the parsed trailer
+// only on that failure path. Readable files with owner restrictions still pass.
+fn has_inline_encryption(bytes: &[u8]) -> bool {
+    let Ok(doc) = lopdf::Document::load_mem(bytes) else { return false };
+    let Ok(lopdf::Object::Dictionary(encryption)) = doc.trailer.get(b"Encrypt") else {
+        return false;
+    };
+    matches!(encryption.get(b"Filter"), Ok(lopdf::Object::Name(_)))
 }
 
 fn map_error(e: PdfError) -> ConvertError {

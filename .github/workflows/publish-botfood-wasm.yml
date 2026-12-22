@@ -103,3 +103,8 @@ jobs:
         working-directory: wasm/pkg
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Show the published tarball and integrity for desktop's lockfile
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.check.outputs.version }}
+        run: npm view "@botfoodai/anydoc-wasm@$VERSION" dist.tarball dist.integrity --json
